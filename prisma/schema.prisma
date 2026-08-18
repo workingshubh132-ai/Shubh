@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // SQLite by default so the app runs with zero external setup.
+  // For production, switch to: provider = "postgresql" and set DATABASE_URL
+  // to a Postgres connection string — the schema below is compatible with both.
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  industry     String?
+  createdAt    DateTime  @default(now())
+  products     Product[]
+  needs        Need[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  sellerId    String
+  seller      User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  category    String
+  tags        String // comma-separated
+  price       Float?
+  location    String?
+  createdAt   DateTime @default(now())
+
+  @@index([sellerId])
+  @@index([category])
+}
+
+model Need {
+  id          String   @id @default(cuid())
+  buyerId     String
+  buyer       User     @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  category    String
+  tags        String // comma-separated
+  budget      Float?
+  industry    String?
+  createdAt   DateTime @default(now())
+
+  @@index([buyerId])
+  @@index([category])
+}
